@@ -1,0 +1,490 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.19.0
+  name: packages.fbc.olm.operatorframework.io
+spec:
+  group: fbc.olm.operatorframework.io
+  names:
+    kind: Package
+    listKind: PackageList
+    plural: packages
+    singular: package
+  scope: Cluster
+  versions:
+  - name: v2alpha1
+    schema:
+      openAPIV3Schema:
+        description: Package is the Schema for the packages API
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              contactInfo:
+                description: |-
+                  contactInfo is a required field that provides contact information
+                  for the maintainers of this package.
+                properties:
+                  bugIssueTracker:
+                    description: |-
+                      bugIssueTracker is an optional field that specifies where users
+                      can report bugs for this package.
+                    properties:
+                      componentID:
+                        description: |-
+                          componentID is an optional identifier for a specific component within
+                          the project in the issue tracker.
+                        maxLength: 256
+                        type: string
+                      projectID:
+                        description: |-
+                          projectID is the identifier of the project within the issue tracker.
+
+                          projectID is required and must be a non-empty string.
+                        maxLength: 256
+                        minLength: 1
+                        type: string
+                      url:
+                        description: |-
+                          url is the web address of the issue tracker.
+
+                          url must be a valid URL with either http or https scheme, consisting of
+                          a scheme, domain, optional port, and path.
+                        maxLength: 512
+                        minLength: 1
+                        type: string
+                    required:
+                    - projectID
+                    - url
+                    type: object
+                  email:
+                    description: |-
+                      email is the contact email address for the package maintainers.
+
+                      It is strongly recommended to use a distribution list or group email
+                      address that represents multiple maintainers rather than a single
+                      person's email address. This ensures continuity of support and
+                      avoids single points of contact failure.
+
+                      email must be a valid email address with a maximum length of 254 characters.
+
+                      Examples of recommended values:
+                        - package-maintainers@example.com
+                        - support@mypackage.io
+                        - dev-team@company.com
+
+                      Examples of discouraged values (individual addresses):
+                        - john.doe@example.com
+                        - jane@personal.com
+                    maxLength: 254
+                    minLength: 1
+                    type: string
+                  featureIssueTracker:
+                    description: |-
+                      featureIssueTracker is an optional field that specifies where users
+                      can submit feature requests for this package.
+                    properties:
+                      componentID:
+                        description: |-
+                          componentID is an optional identifier for a specific component within
+                          the project in the issue tracker.
+                        maxLength: 256
+                        type: string
+                      projectID:
+                        description: |-
+                          projectID is the identifier of the project within the issue tracker.
+
+                          projectID is required and must be a non-empty string.
+                        maxLength: 256
+                        minLength: 1
+                        type: string
+                      url:
+                        description: |-
+                          url is the web address of the issue tracker.
+
+                          url must be a valid URL with either http or https scheme, consisting of
+                          a scheme, domain, optional port, and path.
+                        maxLength: 512
+                        minLength: 1
+                        type: string
+                    required:
+                    - projectID
+                    - url
+                    type: object
+                  securityEmail:
+                    description: |-
+                      securityEmail is the contact email address for reporting security vulnerabilities.
+
+                      It is strongly recommended to use a dedicated security team email address
+                      or distribution list rather than a general support email or individual address.
+                      This ensures security issues are handled by appropriate personnel with proper
+                      confidentiality and urgency.
+
+                      securityEmail must be a valid email address with a maximum length of 254 characters.
+
+                      Examples of recommended values:
+                        - security@example.com
+                        - vuln-reports@mypackage.io
+                        - security-team@company.com
+                    maxLength: 254
+                    minLength: 1
+                    type: string
+                required:
+                - email
+                - securityEmail
+                type: object
+              displayName:
+                description: |-
+                  displayName is the user-friendly name of the package, often used in presentation layers.
+
+                  displayName must consist of alphanumeric sequences (containing uppercase or lowercase letters,
+                  digits, and hyphens) separated by single spaces. It must start and end with an alphanumeric character,
+                  and be no longer than 253 characters.
+
+                  Some examples of valid values are:
+                    - Some Package
+                    - 123 Package
+                    - 1 Package 2
+                    - Some-Package
+                    - SomePackage
+                    - some package
+
+                  Some examples of invalid values are:
+                    - Some  Package (double space)
+                    -  Some Package (leading space)
+                    - Some Package  (trailing space)
+                    - Some.Package (period not allowed)
+                maxLength: 253
+                type: string
+                x-kubernetes-validations:
+                - message: displayName must consist of alphanumeric sequences (containing
+                    uppercase or lowercase letters, digits, and hyphens) separated
+                    by single spaces, start and end with an alphanumeric character,
+                    and be no longer than 253 characters
+                  rule: self.matches("^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?( [A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$")
+              minorVersions:
+                description: "minorVersions is an optional field that provides support
+                  lifecycle and/or platform compatibility information\nfor each minor
+                  version of the package. The structure of the minor versions implicitly
+                  define the release tier\nof the package.\n\nIf minorVersions are
+                  not specified, the assumption is that the package's support is best-effort
+                  and\ncommunity-driven only, and that all versions in the catalog
+                  are compatible with all versions of all platforms.\n\nPackage authors
+                  typically use one of three standard release tier strategies:\n\nPlatform-aligned:
+                  There is generally a 1-to-1 mapping between package minor version
+                  and platform version.\nEach package minor version lists exactly
+                  one platform version in its compatibility list. Each package minor\nversion
+                  also lists the possible platform update versions in its requiresUpdate
+                  list. This enables platforms\nupdates be able to run without having
+                  to perform operator updates on intermediate platform versions.\n\nExample
+                  progression assuming 4.16 is the latest platform release:\n  - package
+                  v1.0: compatibility: [4.12], requiresUpdate: [4.13, 4.14]\n  - package
+                  v1.1: compatibility: [4.13], requiresUpdate: [4.14]\n  - package
+                  v1.2: compatibility: [4.14], requiresUpdate: [4.15, 4.16]\n  - package
+                  v1.3: compatibility: [4.15], requiresUpdate: [4.16]\n  - package
+                  v1.4: compatibility: [4.16], requiresUpdate: []\n\nIn this example,
+                  the following progression is possible:\n  1. Install platform 4.12\n
+                  \ 2. Install package 1.0\n  3. Update platform from 4.12 to 4.14
+                  (via 4.13), then update package from 1.0 to 1.2\n\t 4. Update platform
+                  from 4.14 to 4.16 (via 4.15), then update package from 1.2 to 1.4\n\nPlatform-agnostic:
+                  Each package minor version lists multiple platform versions in its
+                  compatibility\nlist with a sliding window as platform versions increase.
+                  Each package minor version is compatible\nwith at least 2 platform
+                  versions, and each platform version is compatible with at least
+                  2\npackage minor versions. In order to support platform updates
+                  beyond the next minor version,\nplatform-agnostic packages must
+                  ensure that there is a common package minor version that is compatible
+                  with\nthe source platform version, the destination platform version,
+                  and all intermediate platform versions.\n\nExample progression assuming
+                  4.16 is the latest platform release:\n  - package v1.0: compatibility:
+                  [4.12, 4.13, 4.14]\n  - package v1.1: compatibility: [4.13, 4.14,
+                  4.15]\n  - package v1.2: compatibility: [4.14, 4.15, 4.16]\n  -
+                  package v1.3: compatibility: [4.15, 4.16]\n  - package v1.4: compatibility:
+                  [4.16]\n\nIn this example, the following progression is possible:\n
+                  \ 1. Install platform 4.12\n  2. Install package 1.0\n  3. Update
+                  platform from 4.12 to 4.14 (via 4.13)\n  4. Update package from
+                  1.0 to 1.2, then update platform from 4.14 to 4.16 (via 4.15)\n
+                  \ 5. Update package from 1.2 to 1.4\n\nRolling: The latest package
+                  minor version is compatible with all currently supported platform\nversions.
+                  Package authors maintain backward compatibility across a wide range
+                  of platform versions.\nUsers are expected to accept updates to the
+                  latest package minor version at all times.\n\nExample for package
+                  v1.5:\n  - compatibility: [4.12, 4.13, 4.14, 4.15, 4.16]"
+                items:
+                  description: MinorVersion represents a minor version of the package
+                    along with its compatibility information.
+                  properties:
+                    compatibility:
+                      description: |-
+                        compatibility is an optional list of platforms and their versions that this
+                        package minor version is fully compatible with.
+
+                        Each entry specifies a platform name and the list of platform versions that
+                        are fully compatible with this package version.
+
+                        The most common update methodology is for package authors to list multiple platform
+                        versions in this field, where each package minor version is compatible with at least
+                        2 platform versions, and each platform version is compatible with at least 2 package
+                        minor versions. This creates an overlap that allows users to update the package before
+                        updating their platform, ensuring continuous compatibility during platform migrations.
+                      items:
+                        description: PlatformVersionList represents a list of versions
+                          for a specific platform.
+                        properties:
+                          name:
+                            description: |-
+                              name is the name of the platform.
+
+                              This can be any arbitrary platform identifier such as a Kubernetes distribution,
+                              cloud provider, operating system, or other runtime environment.
+
+                              Examples of platform names:
+                                - kubernetes
+                                - openshift
+                                - rancher
+                                - eks
+                                - gke
+                            minLength: 1
+                            type: string
+                          versions:
+                            description: |-
+                              versions is a list of platform versions in the format "<major>.<minor>".
+
+                              Each version must follow semantic versioning rules for major and minor version numbers.
+                              Both major and minor must be non-negative integers with no leading zeros (except "0" itself),
+                              and must be no larger than 19 digits to fit within uint64.
+                            items:
+                              type: string
+                              x-kubernetes-validations:
+                              - message: version must be in the format <major>.<minor>
+                                  with no leading zeros and each component no larger
+                                  than 19 digits
+                                rule: self.matches("^(0|[1-9][0-9]{0,18})\\.(0|[1-9][0-9]{0,18})$")
+                            minItems: 1
+                            type: array
+                        required:
+                        - name
+                        - versions
+                        type: object
+                      type: array
+                    lifecycle:
+                      description: |-
+                        lifecycle is an optional field that defines the support milestones and their dates for this minor version.
+
+                        If lifecycle is not specified, the assumption is that there is no official support for this minor version.
+                      properties:
+                        endOfLife:
+                          description: |-
+                            endOfLife is the date when end of life begins (and all support ends).
+
+                            After this date, no updates of any kind will be provided.
+                          format: date
+                          type: string
+                          x-kubernetes-validations:
+                          - message: date must be in YYYY-MM-DD format
+                            rule: self.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+                        extensions:
+                          description: |-
+                            extensions is an optional list of dates when extended support periods begin.
+
+                            Each date represents the start of an extended support period (and the end of the previous period).
+                            Extended support provides only critical bug fixes and security updates.
+                          items:
+                            format: date
+                            type: string
+                            x-kubernetes-validations:
+                            - message: date must be in YYYY-MM-DD format
+                              rule: self.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+                          type: array
+                        fullSupport:
+                          description: |-
+                            fullSupport is the date when full support begins for this package minor version.
+
+                            During full support, the package receives bug fixes and security updates.
+                          format: date
+                          type: string
+                          x-kubernetes-validations:
+                          - message: date must be in YYYY-MM-DD format
+                            rule: self.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+                        maintenance:
+                          description: |-
+                            maintenance is the date when maintenance mode begins (and full support ends).
+
+                            During maintenance mode, the package receives only major bug fixes and security updates.
+                          format: date
+                          type: string
+                          x-kubernetes-validations:
+                          - message: date must be in YYYY-MM-DD format
+                            rule: self.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+                      required:
+                      - endOfLife
+                      - fullSupport
+                      - maintenance
+                      type: object
+                    minimumUpdateVersion:
+                      description: |-
+                        minimumUpdateVersion is an optional field that specifies the minimum package version
+                        required to update into this minor version.
+
+                        This field allows package authors to enforce upgrade paths and prevent unsupported
+                        version jumps. If not set, the minimum version is assumed to be <major>.0.0, which
+                        aligns with semantic versioning expectations that major versions never introduce
+                        breaking changes within the same major version line.
+
+                        The version must be a valid semantic version in the format <major>.<minor>.<patch>
+                        with an optional pre-release (e.g., "1.2.3", "1.2.3-alpha.1").
+                      maxLength: 64
+                      type: string
+                      x-kubernetes-validations:
+                      - message: build metadata is not permitted
+                        rule: '!self.contains(''+'')'
+                      - message: minimumUpdateVersion must be a valid semantic version
+                        rule: self.matches("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?$")
+                    requiresUpdate:
+                      description: |-
+                        requiresUpdate is an optional list of platforms and their versions for which
+                        an update of this package is required.
+
+                        If running on any platform version listed here, users must update to a newer
+                        minor version of the package. This field indicates that while this package
+                        version may still work on these platform versions, it is not fully supported
+                        and users should migrate to a newer package minor version that lists those
+                        platform versions in its compatibility field instead.
+
+                        This field is used when package authors list only one platform version in their
+                        compatibility field for each package minor version. In this methodology, older
+                        package versions list newer platform versions in requiresUpdate, which allows
+                        users to update their platform first while running the older package version,
+                        then update to a newer package version where that platform version appears in
+                        the compatibility field.
+                      items:
+                        description: PlatformVersionList represents a list of versions
+                          for a specific platform.
+                        properties:
+                          name:
+                            description: |-
+                              name is the name of the platform.
+
+                              This can be any arbitrary platform identifier such as a Kubernetes distribution,
+                              cloud provider, operating system, or other runtime environment.
+
+                              Examples of platform names:
+                                - kubernetes
+                                - openshift
+                                - rancher
+                                - eks
+                                - gke
+                            minLength: 1
+                            type: string
+                          versions:
+                            description: |-
+                              versions is a list of platform versions in the format "<major>.<minor>".
+
+                              Each version must follow semantic versioning rules for major and minor version numbers.
+                              Both major and minor must be non-negative integers with no leading zeros (except "0" itself),
+                              and must be no larger than 19 digits to fit within uint64.
+                            items:
+                              type: string
+                              x-kubernetes-validations:
+                              - message: version must be in the format <major>.<minor>
+                                  with no leading zeros and each component no larger
+                                  than 19 digits
+                                rule: self.matches("^(0|[1-9][0-9]{0,18})\\.(0|[1-9][0-9]{0,18})$")
+                            minItems: 1
+                            type: array
+                        required:
+                        - name
+                        - versions
+                        type: object
+                      type: array
+                    version:
+                      description: |-
+                        version is the minor version of the package in the format "<major>.<minor>".
+
+                        version must follow semantic versioning rules for major and minor version numbers.
+                        Both major and minor must be non-negative integers with no leading zeros (except "0" itself),
+                        and must be no larger than 19 digits to fit within uint64.
+
+                        Some examples of valid values are:
+                          - 1.0
+                          - 2.15
+                          - 10.3
+                          - 0.1
+
+                        Some examples of invalid values are:
+                          - 01.0 (leading zero)
+                          - 1.05 (leading zero)
+                          - 1 (missing minor version)
+                          - 1.0.0 (patch version not allowed)
+                      type: string
+                      x-kubernetes-validations:
+                      - message: version must be in the format <major>.<minor> with
+                          no leading zeros and each component no larger than 19 digits
+                        rule: self.matches("^(0|[1-9][0-9]{0,18})\\.(0|[1-9][0-9]{0,18})$")
+                  required:
+                  - version
+                  type: object
+                type: array
+              name:
+                description: |-
+                  name is the identifier of the package, which must be unique within a catalog.
+
+                  name is required, immutable, and follows the DNS subdomain standard
+                  as defined in [RFC 1123]. It must contain only lowercase alphanumeric characters,
+                  hyphens (-) or periods (.), start and end with an alphanumeric character,
+                  and be no longer than 253 characters.
+
+                  Some examples of valid values are:
+                    - some-package
+                    - 123-package
+                    - 1-package-2
+                    - somepackage
+
+                  Some examples of invalid values are:
+                    - -some-package
+                    - some-package-
+                    - thisisareallylongpackagenamethatisgreaterthanthemaximumlength
+                    - some.package
+
+                  [RFC 1123]: https://tools.ietf.org/html/rfc1123
+                maxLength: 253
+                type: string
+                x-kubernetes-validations:
+                - message: name is immutable
+                  rule: self == oldSelf
+                - message: name must be a valid DNS1123 subdomain. It must contain
+                    only lowercase alphanumeric characters, hyphens (-) or periods
+                    (.), start and end with an alphanumeric character, and be no longer
+                    than 253 characters
+                  rule: self.matches("^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$")
+            required:
+            - contactInfo
+            - displayName
+            - name
+            type: object
+        required:
+        - spec
+        type: object
+        x-kubernetes-validations:
+        - message: metadata.name must equal spec.name
+          rule: self.metadata.name == self.name
+    served: true
+    storage: true
